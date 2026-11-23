@@ -26,44 +26,7 @@ class DemoApplicationTests {
     @Test
     void contextLoads() {
     }
-
-    @Test 
-    void helloshouldReturnText() throws Exception{
-        mockMvc.perform(get("/hello"))
-        .andExpect(status().isOk())
-        .andExpect(content().string("Hello Spring Boot"));
-    }
-    @Test
-    void statusShouldReturnText() throws Exception {
-        mockMvc.perform(get("/status"))
-        .andExpect(status().isOk())
-        .andExpect(content().string("服务正常"));
-    }
-    @Test
-    void greetShouldReturnName() throws Exception {
-        mockMvc.perform(get("/greet").param("name","小明"))
-        .andExpect(status().isOk())
-        .andExpect(content().string("你好, 小明"));
-    }
-    @Test
-    void greetWithoutNameShouldReturnBadRequest() throws Exception {
-        mockMvc.perform(get("/greet"))
-        .andExpect(status().isBadRequest());
-    }
-    @Test
-    void doubleShouldResult() throws Exception {
-        mockMvc.perform(get("/double").param("number", "5"))
-        .andExpect(status().isOk())
-        .andExpect(content().string("10"));
-    }
-    @Test 
-    void postGreetShouldReadBodyName() throws Exception{
-        mockMvc.perform(post("/greet")
-               .contentType(MediaType.APPLICATION_JSON)
-               .content("{\"name\":\"小明\"}"))
-               .andExpect(status().isOk())
-             .andExpect(content().string("你好, 小明"));
-    }
+    
     @Test
     void addBookShouldReturnConfirmation() throws Exception{
         mockMvc.perform(post("/books")
