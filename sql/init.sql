@@ -1,0 +1,13 @@
+CREATE TABLE IF NOT EXISTS events(id INT PRIMARY KEY AUTO_INCREMENT,
+name VARCHAR(100) NOT NULL,
+event_date DATE,location VARCHAR(100),
+max_guests INT NOT NULL,
+description VARCHAR(255));
+
+CREATE TABLE IF NOT EXISTS guests(id INT PRIMARY KEY AUTO_INCREMENT,
+event_id INT NOT NULL,
+name VARCHAR(50) NOT NULL,
+phone VARCHAR(20) NOT NULL,
+company VARCHAR(100),
+title VARCHAR(50),
+UNIQUE KEY uk_event_phone (event_id, phone));
