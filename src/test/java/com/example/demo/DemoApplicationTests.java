@@ -14,6 +14,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -93,6 +94,32 @@ class DemoApplicationTests {
                .andExpect(content().string(
                 org.hamcrest.Matchers.not(
                     org.hamcrest.Matchers.containsString("\"title\":\"待删除的书\""))));
+    }
+
+    @Test 
+    void createEventShouldReturnEventWithGeneratedId () throws Exception{
+        mockMvc.perform(post("/events")
+               .contentType(MediaType.APPLICATION_JSON)
+               .content("{\"name\":\"数博会主论坛\",\"eventDate\":\"2026-08-28\",\"location\":\"贵阳会议中心\",\"maxGuests\":500,\"description\":\"主论坛\"}"))
+               .andExpect(status().isOk())
+
+               .andExpect(jsonPath("$.id").isNumber())
+               .andExpect(content().string(
+                org.hamcrest.Matchers.containsString("\"name\":\"数博会主论坛\"")));
+        }
+
+
+    @Test 
+    void getEventsShouldReturnCreatedEvent () throws Exception{
+        mockMvc.perform(post("/events")
+               .contentType(MediaType.APPLICATION_JSON)
+               .content("{\"name\":\"智能驾驶\",\"eventDate\":\"2026-08-29\",\"location\":\"贵阳会议中心\",\"maxGuests\":500,\"description\":\"主论坛\"}"))
+               .andExpect(status().isOk());
+
+               mockMvc.perform(get("/events"))
+               .andExpect(status().isOk())
+               .andExpect(content().string(
+                org.hamcrest.Matchers.containsString("\"name\":\"智能驾驶\"")));
     }
 
 
