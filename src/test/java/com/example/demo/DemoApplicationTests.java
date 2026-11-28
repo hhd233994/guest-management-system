@@ -120,6 +120,65 @@ class DemoApplicationTests {
                .andExpect(status().isOk())
                .andExpect(content().string(
                 org.hamcrest.Matchers.containsString("\"name\":\"智能驾驶\"")));
+               }
+
+    @Test 
+    void createGuestShouldReturnGuestWithGeneratedId () throws Exception{
+        mockMvc.perform(post("/guests")
+               .contentType(MediaType.APPLICATION_JSON)
+               .content("{\"name\":\"王子涵\",\"eventId\":\"1\",\"phone\":\"12345678\",\"company\":\"意识\",\"title\":\"医药\"}"))
+               .andExpect(status().isOk())
+
+               .andExpect(jsonPath("$.id").isNumber())
+               .andExpect(content().string(
+                org.hamcrest.Matchers.containsString("\"name\":\"王子涵\"")));           
+    }
+
+    @Test 
+    void getGuestsShouldSupportPagination () throws Exception{
+        mockMvc.perform(post("/guests")
+               .contentType(MediaType.APPLICATION_JSON)
+               .content("{\"eventId\":1,\"name\":\"张三\",\"phone\":\"13414144114\",\"company\":\"医药\",\"title\":\"经理\"}"))
+               .andExpect(status().isOk());
+         
+       mockMvc.perform(post("/guests")
+               .contentType(MediaType.APPLICATION_JSON)
+               .content("{\"eventId\":1,\"name\":\"张一\",\"phone\":\"13414144124\",\"company\":\"医药\",\"title\":\"经理\"}"))
+               .andExpect(status().isOk());
+
+       mockMvc.perform(post("/guests")
+               .contentType(MediaType.APPLICATION_JSON)
+               .content("{\"eventId\":1,\"name\":\"张宇\",\"phone\":\"13434144124\",\"company\":\"医药\",\"title\":\"经理\"}"))
+               .andExpect(status().isOk());
+        
+               mockMvc.perform(get("/guests").param("page", "2").param("size", "2"))
+               .andExpect(status().isOk())
+               .andExpect(content().string(
+                org.hamcrest.Matchers.containsString("\"name\":\"张宇\"")))
+                .andExpect(content().string(
+               org.hamcrest.Matchers.not(
+               org.hamcrest.Matchers.containsString("\"name\":\"张三\""))));           
+    }
+
+    @Test 
+    void searchGuestsShouldMatchNameOrCompany () throws Exception{
+        mockMvc.perform(post("/guests")
+               .contentType(MediaType.APPLICATION_JSON)
+               .content("{\"eventId\":1,\"name\":\"小李\",\"phone\":\"13434144125\",\"company\":\"医主\",\"title\":\"经理\"}"))
+               .andExpect(status().isOk());
+
+               mockMvc.perform(post("/guests")
+               .contentType(MediaType.APPLICATION_JSON)
+               .content("{\"eventId\":2,\"name\":\"小宇\",\"phone\":\"13434244125\",\"company\":\"医毅\",\"title\":\"经理\"}"))
+               .andExpect(status().isOk());
+
+               mockMvc.perform(get("/guests/search").param("keyword", "小李"))
+               .andExpect(status().isOk())
+               .andExpect(content().string(
+                org.hamcrest.Matchers.containsString("\"name\":\"小李\"")))
+                .andExpect(content().string(
+                 org.hamcrest.Matchers.not(
+                org.hamcrest.Matchers.containsString("\"name\":\"小宇\""))));           
     }
 
 
