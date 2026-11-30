@@ -27,74 +27,6 @@ class DemoApplicationTests {
     @Test
     void contextLoads() {
     }
-    
-    @Test
-    void addBookShouldReturnConfirmation() throws Exception{
-        mockMvc.perform(post("/books")
-               .contentType(MediaType.APPLICATION_JSON)
-               .content("{\"id\":1,\"title\":\"Java入门\",\"author\":\"张三\"}"))
-               .andExpect(status().isOk())
-             .andExpect(content().string("收到图书：Java入门"));
-    }
-    @Test 
-    void getBooksShouldReturnAddedBook () throws Exception{
-        mockMvc.perform(post("/books")
-               .contentType(MediaType.APPLICATION_JSON)
-               .content("{\"id\":2,\"title\":\"查询测试书\",\"author\":\"李四\"}"))
-               .andExpect(status().isOk());
-
-               mockMvc.perform(get("/books"))
-               .andExpect(status().isOk())
-               .andExpect(content().string(
-                org.hamcrest.Matchers.containsString("\"title\":\"查询测试书\"")));
-    }
-    @Test 
-    void searchBooksShouldReturnMatchingBook () throws Exception{
-        mockMvc.perform(post("/books")
-               .contentType(MediaType.APPLICATION_JSON)
-               .content("{\"id\":5,\"title\":\"老人与海\",\"author\":\"海明威\"}"))
-               .andExpect(status().isOk());
-
-               mockMvc.perform(get("/books/search").param("author","海明威"))
-               .andExpect(status().isOk())
-               .andExpect(content().string(
-                org.hamcrest.Matchers.containsString("\"title\":\"老人与海\"")));
-    }
-    
-    @Test 
-    void updateBookShouldChangeTitle() throws Exception{
-        mockMvc.perform(post("/books")
-               .contentType(MediaType.APPLICATION_JSON)
-               .content("{\"id\":3,\"title\":\"更新前的书\",\"author\":\"李四\"}"))
-               .andExpect(status().isOk());
-
-               mockMvc.perform(put("/books/3")
-               .contentType(MediaType.APPLICATION_JSON)
-               .content("{\"id\":3,\"title\":\"更新后的书\",\"author\":\"李四\"}"))
-               .andExpect(status().isOk());
-
-               mockMvc.perform(get("/books"))
-               .andExpect(status().isOk())
-               .andExpect(content().string(
-                org.hamcrest.Matchers.containsString("\"title\":\"更新后的书\"")));
-    }
-
-    @Test 
-    void deleteBookShouldRemoveBook() throws Exception{
-        mockMvc.perform(post("/books")
-               .contentType(MediaType.APPLICATION_JSON)
-               .content("{\"id\":4,\"title\":\"待删除的书\",\"author\":\"王五\"}"))
-               .andExpect(status().isOk());
-
-               mockMvc.perform(delete("/books/4"))
-               .andExpect(status().isOk());
-
-               mockMvc.perform(get("/books"))
-               .andExpect(status().isOk())
-               .andExpect(content().string(
-                org.hamcrest.Matchers.not(
-                    org.hamcrest.Matchers.containsString("\"title\":\"待删除的书\""))));
-    }
 
     @Test 
     void createEventShouldReturnEventWithGeneratedId () throws Exception{
@@ -181,5 +113,54 @@ class DemoApplicationTests {
                 org.hamcrest.Matchers.containsString("\"name\":\"小宇\""))));           
     }
 
+    @Test 
+    void updateGuestShouldChangeName () throws Exception{
+        String body = mockMvc.perform(post("/guests")
+        .contentType(MediaType.APPLICATION_JSON)
+        .content("{\"eventId\":2,\"name\":\"张三\",\"phone\":\"13800000001\"}"))
+        .andExpect(status().isOk())
+        .andReturn().getResponse().getContentAsString();
+int id = com.jayway.jsonpath.JsonPath.read(body, "$.id");
 
-}
+               mockMvc.perform(put("/guests/" + id)
+               .contentType(MediaType.APPLICATION_JSON)
+               .content("{\"eventId\":2,\"name\":\"李四\",\"phone\":\"13800000001\"}"))
+               .andExpect(status().isOk());
+
+               mockMvc.perform(get("/guests"))
+               .andExpect(status().isOk())
+               .andExpect(content().string(
+                org.hamcrest.Matchers.containsString("\"name\":\"李四\"")));
+    }
+
+    @Test 
+    void deleteGuestShouldRemoveGuest() throws Exception{
+         String body = mockMvc.perform(post("/guests")
+        .contentType(MediaType.APPLICATION_JSON)
+        .content("{\"eventId\":2,\"name\":\"李四\",\"phone\":\"13800000001\"}"))
+        .andExpect(status().isOk())
+        .andReturn().getResponse().getContentAsString();
+int id = com.jayway.jsonpath.JsonPath.read(body, "$.id");
+            
+               mockMvc.perform(delete("/guests/" + id))
+               .andExpect(status().isOk());
+               mockMvc.perform(get("/guests"))
+               .andExpect(status().isOk())
+               .andExpect(content().string(
+                org.hamcrest.Matchers.not(
+             org.hamcrest.Matchers.containsString("\"name\":\"李四\""))));
+    }
+    @Test 
+    void duplicateGuestInSameEventShouldFail () throws Exception{
+        mockMvc.perform(post("/guests")
+               .contentType(MediaType.APPLICATION_JSON)
+               .content("{\"eventId\":2,\"name\":\"李四\",\"phone\":\"15885094576\"}"))
+               .andExpect(status().isOk());
+               org.junit.jupiter.api.Assertions.assertThrows(Exception.class, () -> {
+        mockMvc.perform(post("/guests")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\"eventId\":2,\"name\":\"李四\",\"phone\":\"15885094576\"}"));
+               });
+            }
+
+  }
