@@ -163,4 +163,28 @@ int id = com.jayway.jsonpath.JsonPath.read(body, "$.id");
                });
             }
 
+            @Test 
+    void searchGuestsShouldEventId () throws Exception{
+        mockMvc.perform(post("/guests")
+               .contentType(MediaType.APPLICATION_JSON)
+               .content("{\"eventId\":2,\"name\":\"李四\",\"phone\":\"15885094576\"}"))
+               .andExpect(status().isOk());
+
+                mockMvc.perform(post("/guests")
+               .contentType(MediaType.APPLICATION_JSON)
+               .content("{\"eventId\":3,\"name\":\"王吴\",\"phone\":\"15885094576\"}"))
+               .andExpect(status().isOk());
+              
+         mockMvc.perform(get("/guests/by-event").param("eventId", "2"))
+               .andExpect(status().isOk())
+               .andExpect(content().string(
+                org.hamcrest.Matchers.containsString("\"name\":\"李四\"")));
+
+                 mockMvc.perform(get("/guests/by-event").param("eventId", "2"))
+               .andExpect(status().isOk())
+               .andExpect(content().string(
+                org.hamcrest.Matchers.not(
+             org.hamcrest.Matchers.containsString("\"name\":\"王吴\""))));
+            }
+
   }

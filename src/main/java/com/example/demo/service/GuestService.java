@@ -46,4 +46,8 @@ public class GuestService {
         }
         return false;
     }
+
+    public List<Guest> findByEventId(int eventId){
+        return guestMapper.findByEventId(eventId);
+    }
 }

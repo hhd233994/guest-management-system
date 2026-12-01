@@ -55,4 +55,8 @@ public class GuestController {
         }
         return "没有找到嘉宾";
     }
+    @GetMapping("/guests/by-event")
+    public List<Guest> getGuestsByEvent(@RequestParam int eventId){
+        return guestService.findByEventId(eventId);
+    }
 }

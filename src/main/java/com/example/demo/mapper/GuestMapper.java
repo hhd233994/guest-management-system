@@ -30,4 +30,7 @@ public interface GuestMapper {
     
     @Delete("DELETE FROM guests WHERE id = #{id}")
     int deleteById(int id);
+
+    @Select("SELECT id, event_id, name, phone, company, title FROM guests WHERE event_id = #{eventId}")
+    List<Guest> findByEventId(int eventId);
 }
