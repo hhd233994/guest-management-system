@@ -187,4 +187,20 @@ int id = com.jayway.jsonpath.JsonPath.read(body, "$.id");
              org.hamcrest.Matchers.containsString("\"name\":\"王吴\""))));
             }
 
+            @Test 
+    void searchGuestsShouldId () throws Exception{
+        String body = mockMvc.perform(post("/guests")
+        .contentType(MediaType.APPLICATION_JSON)
+        .content("{\"eventId\":2,\"name\":\"张三\",\"phone\":\"13800000001\"}"))
+        .andExpect(status().isOk())
+        .andReturn().getResponse().getContentAsString();
+int id = com.jayway.jsonpath.JsonPath.read(body, "$.id");
+              
+        mockMvc.perform(get("/guests/" + id))
+               .andExpect(status().isOk())
+               .andExpect(content().string(
+                org.hamcrest.Matchers.containsString("\"name\":\"张三\"")));
+    }
+
+
   }

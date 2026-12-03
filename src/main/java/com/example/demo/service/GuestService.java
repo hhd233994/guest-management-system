@@ -50,4 +50,8 @@ public class GuestService {
     public List<Guest> findByEventId(int eventId){
         return guestMapper.findByEventId(eventId);
     }
+
+    public Guest findById(int id){
+        return guestMapper.findById(id);
+    }
 }

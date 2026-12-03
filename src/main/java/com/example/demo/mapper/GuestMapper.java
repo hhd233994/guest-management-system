@@ -33,4 +33,7 @@ public interface GuestMapper {
 
     @Select("SELECT id, event_id, name, phone, company, title FROM guests WHERE event_id = #{eventId}")
     List<Guest> findByEventId(int eventId);
+
+    @Select("SELECT id, event_id, name, phone, company, title FROM guests WHERE id = #{id}")
+    Guest findById(int id);
 }

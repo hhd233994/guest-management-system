@@ -59,4 +59,9 @@ public class GuestController {
     public List<Guest> getGuestsByEvent(@RequestParam int eventId){
         return guestService.findByEventId(eventId);
     }
+
+    @GetMapping("/guests/{id}")
+    public Guest findById(@PathVariable int id){
+        return guestService.findById(id);
+    }
 }
