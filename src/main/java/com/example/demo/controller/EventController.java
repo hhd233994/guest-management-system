@@ -1,7 +1,7 @@
 package com.example.demo.controller;
 
 import java.util.List;
-
+import com.example.demo.common.Result;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -19,12 +19,12 @@ public class EventController {
     }
 
     @PostMapping("/events")
-    public Event createEvent(@RequestBody Event event) {
-        return eventService.create(event);
+    public Result<Event> createEvent(@RequestBody Event event) {
+        return Result.ok(eventService.create(event));
     }
 
     @GetMapping("/events")
-    public List<Event> getEvents(){
-        return eventService.findAll();
+    public Result<List<Event>> getEvents(){
+        return Result.ok(eventService.findAll());
     }
 }

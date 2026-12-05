@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
+import com.example.demo.common.Result;
 import com.example.demo.entity.Guest;
 import com.example.demo.service.GuestService;
 import java.util.List;
@@ -22,46 +22,50 @@ public class GuestController {
     }
 
     @PostMapping("/guests")
-    public Guest createGuest(@RequestBody Guest guest){
-       return  guestService.create(guest);
+    public Result<Guest> createGuest(@RequestBody Guest guest){
+       return  Result.ok(guestService.create(guest));
     }
 
     @GetMapping("/guests")
-    public List<Guest> getGuests(@RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "10") int size){
-        return guestService.findPage(page, size);
+    public Result<List<Guest>> getGuests(@RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "10") int size){
+        return Result.ok(guestService.findPage(page, size));
     }
 
     @GetMapping("/guests/search")
-    public List<Guest> searchGuests(@RequestParam String keyword){
-        return guestService.search(keyword);
+    public Result<List<Guest>> searchGuests(@RequestParam String keyword){
+        return Result.ok(guestService.search(keyword));
     }
 
     @PutMapping("/guests/{id}")
-    public String updateGuest(@PathVariable int id, @RequestBody Guest guest){
+    public Result<String> updateGuest(@PathVariable int id, @RequestBody Guest guest){
         boolean ok = guestService.update(id, guest);
 
         if (ok) {
-            return "更新成功";
+            return Result.ok("更新成功");
         }
-        return "没有找到嘉宾";
+        return Result.error(404,"没有找到嘉宾");
     }
 
     @DeleteMapping("/guests/{id}")
-    public String deleteGuest(@PathVariable int id){
+    public Result<String> deleteGuest(@PathVariable int id){
         boolean ok = guestService.delete(id);
         
         if (ok) {
-            return "删除成功";
+            return Result.ok("删除成功");
         }
-        return "没有找到嘉宾";
+        return Result.error(404,"没有找到嘉宾");
     }
     @GetMapping("/guests/by-event")
-    public List<Guest> getGuestsByEvent(@RequestParam int eventId){
-        return guestService.findByEventId(eventId);
+    public Result<List<Guest>>getGuestsByEvent(@RequestParam int eventId){
+        return Result.ok(guestService.findByEventId(eventId));
     }
 
     @GetMapping("/guests/{id}")
-    public Guest findById(@PathVariable int id){
-        return guestService.findById(id);
+    public Result<Guest> findById(@PathVariable int id){
+        Guest guest = guestService.findById(id);
+     if (guest == null) {
+        return Result.error(404, "没有找到嘉宾");
+ }
+         return Result.ok(guest);
     }
 }

@@ -34,8 +34,9 @@ class DemoApplicationTests {
                .contentType(MediaType.APPLICATION_JSON)
                .content("{\"name\":\"数博会主论坛\",\"eventDate\":\"2026-08-28\",\"location\":\"贵阳会议中心\",\"maxGuests\":500,\"description\":\"主论坛\"}"))
                .andExpect(status().isOk())
+               .andExpect(jsonPath("$.code").value(200))
 
-               .andExpect(jsonPath("$.id").isNumber())
+               .andExpect(jsonPath("$.data.id").isNumber())
                .andExpect(content().string(
                 org.hamcrest.Matchers.containsString("\"name\":\"数博会主论坛\"")));
         }
@@ -49,6 +50,7 @@ class DemoApplicationTests {
                .andExpect(status().isOk());
 
                mockMvc.perform(get("/events"))
+               .andExpect(jsonPath("$.code").value(200))
                .andExpect(status().isOk())
                .andExpect(content().string(
                 org.hamcrest.Matchers.containsString("\"name\":\"智能驾驶\"")));
@@ -60,8 +62,9 @@ class DemoApplicationTests {
                .contentType(MediaType.APPLICATION_JSON)
                .content("{\"name\":\"王子涵\",\"eventId\":\"1\",\"phone\":\"12345678\",\"company\":\"意识\",\"title\":\"医药\"}"))
                .andExpect(status().isOk())
+               .andExpect(jsonPath("$.code").value(200))
 
-               .andExpect(jsonPath("$.id").isNumber())
+               .andExpect(jsonPath("$.data.id").isNumber())
                .andExpect(content().string(
                 org.hamcrest.Matchers.containsString("\"name\":\"王子涵\"")));           
     }
@@ -120,7 +123,7 @@ class DemoApplicationTests {
         .content("{\"eventId\":2,\"name\":\"张三\",\"phone\":\"13800000001\"}"))
         .andExpect(status().isOk())
         .andReturn().getResponse().getContentAsString();
-int id = com.jayway.jsonpath.JsonPath.read(body, "$.id");
+int id = com.jayway.jsonpath.JsonPath.read(body, "$.data.id");
 
                mockMvc.perform(put("/guests/" + id)
                .contentType(MediaType.APPLICATION_JSON)
@@ -140,7 +143,7 @@ int id = com.jayway.jsonpath.JsonPath.read(body, "$.id");
         .content("{\"eventId\":2,\"name\":\"李四\",\"phone\":\"13800000001\"}"))
         .andExpect(status().isOk())
         .andReturn().getResponse().getContentAsString();
-int id = com.jayway.jsonpath.JsonPath.read(body, "$.id");
+int id = com.jayway.jsonpath.JsonPath.read(body, "$.data.id");
             
                mockMvc.perform(delete("/guests/" + id))
                .andExpect(status().isOk());
@@ -194,12 +197,21 @@ int id = com.jayway.jsonpath.JsonPath.read(body, "$.id");
         .content("{\"eventId\":2,\"name\":\"张三\",\"phone\":\"13800000001\"}"))
         .andExpect(status().isOk())
         .andReturn().getResponse().getContentAsString();
-int id = com.jayway.jsonpath.JsonPath.read(body, "$.id");
+int id = com.jayway.jsonpath.JsonPath.read(body, "$.data.id");
               
         mockMvc.perform(get("/guests/" + id))
                .andExpect(status().isOk())
                .andExpect(content().string(
                 org.hamcrest.Matchers.containsString("\"name\":\"张三\"")));
+    }
+
+    @Test 
+    void getMissingGuestShouldReturn404Code () throws Exception{
+               mockMvc.perform(get("/guests/999999"))
+               .andExpect(status().isOk())
+               .andExpect(jsonPath("$.code").value(404))
+               .andExpect(content().string(
+                org.hamcrest.Matchers.containsString("没有找到嘉宾")));
     }
 
 
