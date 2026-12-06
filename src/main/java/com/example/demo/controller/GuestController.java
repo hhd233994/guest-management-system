@@ -12,6 +12,7 @@ import com.example.demo.common.Result;
 import com.example.demo.entity.Guest;
 import com.example.demo.service.GuestService;
 import java.util.List;
+import jakarta.validation.Valid;
 
 @RestController
 public class GuestController {
@@ -22,7 +23,7 @@ public class GuestController {
     }
 
     @PostMapping("/guests")
-    public Result<Guest> createGuest(@RequestBody Guest guest){
+    public Result<Guest> createGuest(@Valid @RequestBody Guest guest){
        return  Result.ok(guestService.create(guest));
     }
 
@@ -37,7 +38,7 @@ public class GuestController {
     }
 
     @PutMapping("/guests/{id}")
-    public Result<String> updateGuest(@PathVariable int id, @RequestBody Guest guest){
+    public Result<String> updateGuest(@PathVariable int id, @Valid @RequestBody Guest guest){
         boolean ok = guestService.update(id, guest);
 
         if (ok) {

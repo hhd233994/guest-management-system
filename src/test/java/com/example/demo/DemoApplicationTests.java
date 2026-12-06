@@ -60,7 +60,7 @@ class DemoApplicationTests {
     void createGuestShouldReturnGuestWithGeneratedId () throws Exception{
         mockMvc.perform(post("/guests")
                .contentType(MediaType.APPLICATION_JSON)
-               .content("{\"name\":\"王子涵\",\"eventId\":\"1\",\"phone\":\"12345678\",\"company\":\"意识\",\"title\":\"医药\"}"))
+               .content("{\"name\":\"王子涵\",\"eventId\":\"1\",\"phone\":\"12345678910\",\"company\":\"意识\",\"title\":\"医药\"}"))
                .andExpect(status().isOk())
                .andExpect(jsonPath("$.code").value(200))
 
@@ -159,11 +159,13 @@ int id = com.jayway.jsonpath.JsonPath.read(body, "$.data.id");
                .contentType(MediaType.APPLICATION_JSON)
                .content("{\"eventId\":2,\"name\":\"李四\",\"phone\":\"15885094576\"}"))
                .andExpect(status().isOk());
-               org.junit.jupiter.api.Assertions.assertThrows(Exception.class, () -> {
+               
         mockMvc.perform(post("/guests")
             .contentType(MediaType.APPLICATION_JSON)
-            .content("{\"eventId\":2,\"name\":\"李四\",\"phone\":\"15885094576\"}"));
-               });
+            .content("{\"eventId\":2,\"name\":\"李四\",\"phone\":\"15885094576\"}"))
+               .andExpect(status().isOk())
+               .andExpect(jsonPath("$.code").value(409))
+               .andExpect(content().string(org.hamcrest.Matchers.containsString("该手机号已报名该活动")));
             }
 
             @Test 
@@ -212,6 +214,30 @@ int id = com.jayway.jsonpath.JsonPath.read(body, "$.data.id");
                .andExpect(jsonPath("$.code").value(404))
                .andExpect(content().string(
                 org.hamcrest.Matchers.containsString("没有找到嘉宾")));
+    }
+
+    @Test 
+    void createGuestWithBlankNameShouldReturn400 () throws Exception{
+        mockMvc.perform(post("/guests")
+               .contentType(MediaType.APPLICATION_JSON)
+               .content("{\"name\":\"\",\"eventId\":\"1\",\"phone\":\"12345678910\",\"company\":\"意识\",\"title\":\"医药\"}"))
+               .andExpect(status().isOk())
+               .andExpect(jsonPath("$.code").value(400))
+
+               .andExpect(content().string(
+                org.hamcrest.Matchers.containsString("嘉宾姓名不能为空")));           
+    }
+
+     @Test 
+    void createGuestWithInvalidPhoneShouldReturn400 () throws Exception{
+        mockMvc.perform(post("/guests")
+               .contentType(MediaType.APPLICATION_JSON)
+               .content("{\"name\":\"小王\",\"eventId\":\"1\",\"phone\":\"123456\",\"company\":\"意识\",\"title\":\"医药\"}"))
+               .andExpect(status().isOk())
+               .andExpect(jsonPath("$.code").value(400))
+
+               .andExpect(content().string(
+                org.hamcrest.Matchers.containsString("手机号格式不正确")));           
     }
 
 
