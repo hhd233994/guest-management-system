@@ -1,5 +1,7 @@
 package com.example.demo.controller;
-
+import java.io.IOException;
+import org.springframework.web.multipart.MultipartFile;
+import com.example.demo.dto.ImportReport;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -68,5 +70,13 @@ public class GuestController {
         return Result.error(404, "没有找到嘉宾");
  }
          return Result.ok(guest);
+    }
+
+    @PostMapping("/guests/import")
+    public Result<ImportReport> importGuests (@RequestParam int eventId,@RequestParam ("file") MultipartFile file)throws IOException{
+        if(file.isEmpty()){
+            return Result.error(400, "上传文件不能为空");
+        }
+        return Result.ok(guestService.previewImport(eventId, file.getInputStream()));
     }
 }
