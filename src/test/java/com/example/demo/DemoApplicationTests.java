@@ -12,6 +12,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -21,6 +23,20 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("test")
 @Transactional
 class DemoApplicationTests {
+    private byte[] buildTestExcel(String[][] rows) throws Exception {
+    try (org.apache.poi.ss.usermodel.Workbook wb = new org.apache.poi.xssf.usermodel.XSSFWorkbook();
+         java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
+        org.apache.poi.ss.usermodel.Sheet sheet = wb.createSheet();
+        for (int r = 0; r < rows.length; r++) {
+            org.apache.poi.ss.usermodel.Row row = sheet.createRow(r);
+            for (int c = 0; c < rows[r].length; c++) {
+                row.createCell(c).setCellValue(rows[r][c]);
+            }
+        }
+        wb.write(out);
+        return out.toByteArray();
+    }
+}
     @Autowired 
     private  MockMvc mockMvc;
 
@@ -238,6 +254,38 @@ int id = com.jayway.jsonpath.JsonPath.read(body, "$.data.id");
 
                .andExpect(content().string(
                 org.hamcrest.Matchers.containsString("手机号格式不正确")));           
+    }
+
+    @Test 
+    void importGuestsShouldReportRowErrors() throws Exception{
+       String[][] rows = {
+    {"姓名", "手机号", "单位", "职务"},
+    {"张三", "13800138000", "贵阳科技", "工程师"},
+    {"", "13900139000", "某公司", "经理"},
+    {"李四", "12345", "某公司", "总监"},
+    {"", "999", "某公司", "助理"}
+
+ };
+         byte[] excelBytes = buildTestExcel(rows);
+         MockMultipartFile file = new MockMultipartFile(
+        "file", "guests.xlsx",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        excelBytes);
+
+ mockMvc.perform(multipart("/guests/import").file(file).param("eventId", "1"))
+               .andExpect(status().isOk())
+               .andExpect(jsonPath("$.code").value(200))
+               .andExpect(jsonPath("$.data.totalCount").value(4))
+               .andExpect(jsonPath("$.data.errorCount").value(3))
+               .andExpect(jsonPath("$.data.validCount").value(1))
+               .andExpect(jsonPath("$.data.errors[0].rowNum").value(3))
+               .andExpect(jsonPath("$.data.errors[1].rowNum").value(4))
+               .andExpect(jsonPath("$.data.errors[2].rowNum").value(5))
+               
+               .andExpect(content().string(
+                org.hamcrest.Matchers.containsString("手机号格式不正确")))
+                .andExpect(content().string(
+                org.hamcrest.Matchers.containsString("嘉宾姓名不能为空")));          
     }
 
 
