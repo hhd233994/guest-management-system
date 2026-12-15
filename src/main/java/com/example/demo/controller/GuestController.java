@@ -77,6 +77,10 @@ public class GuestController {
         if(file.isEmpty()){
             return Result.error(400, "上传文件不能为空");
         }
-        return Result.ok(guestService.previewImport(eventId, file.getInputStream()));
+        ImportReport report = guestService.importGuests(eventId, file.getInputStream());
+        if(report == null){
+            return Result.error(404, "没有找到活动");
+        }
+        return Result.ok(report);
     }
 }

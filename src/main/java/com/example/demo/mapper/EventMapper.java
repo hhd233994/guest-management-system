@@ -12,7 +12,8 @@ public interface EventMapper {
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(Event event);
 
-    
+    @Select("SELECT id, name, event_date, location, max_guests, description FROM events WHERE id = #{id}")
+    Event findById(int id);
 
     @Select("SELECT id, name, event_date, location, max_guests, description FROM events")
     List<Event> findAll();
