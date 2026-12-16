@@ -258,6 +258,12 @@ int id = com.jayway.jsonpath.JsonPath.read(body, "$.data.id");
 
     @Test 
     void importGuestsShouldReportRowErrors() throws Exception{
+     String body = mockMvc.perform(post("/events")
+        .contentType(MediaType.APPLICATION_JSON)
+        .content("{\"name\":\"数博会主论坛\",\"eventDate\":\"2026-08-28\",\"location\":\"贵阳会议中心\",\"maxGuests\":500,\"description\":\"主论坛\"}"))
+        .andExpect(status().isOk())
+        .andReturn().getResponse().getContentAsString();
+int id = com.jayway.jsonpath.JsonPath.read(body, "$.data.id");
        String[][] rows = {
     {"姓名", "手机号", "单位", "职务"},
     {"张三", "13800138000", "贵阳科技", "工程师"},
@@ -272,7 +278,7 @@ int id = com.jayway.jsonpath.JsonPath.read(body, "$.data.id");
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         excelBytes);
 
- mockMvc.perform(multipart("/guests/import").file(file).param("eventId", "1"))
+ mockMvc.perform(multipart("/guests/import").file(file).param("eventId", String.valueOf(id)))
                .andExpect(status().isOk())
                .andExpect(jsonPath("$.code").value(200))
                .andExpect(jsonPath("$.data.totalCount").value(4))
@@ -287,6 +293,60 @@ int id = com.jayway.jsonpath.JsonPath.read(body, "$.data.id");
                 .andExpect(content().string(
                 org.hamcrest.Matchers.containsString("嘉宾姓名不能为空")));          
     }
+    @Test 
+    void importGuestsShouldCheckDuplicateAndLimitAndSaveValidRows () throws Exception{
+        String body = mockMvc.perform(post("/events")
+        .contentType(MediaType.APPLICATION_JSON)
+        .content("{\"name\":\"数博会主论坛\",\"eventDate\":\"2026-08-28\",\"location\":\"贵阳会议中心\",\"maxGuests\":2,\"description\":\"主论坛\"}"))
+        .andExpect(status().isOk())
+        .andReturn().getResponse().getContentAsString();
+int eventId = com.jayway.jsonpath.JsonPath.read(body, "$.data.id");
+
+               mockMvc.perform(post("/guests")
+               .contentType(MediaType.APPLICATION_JSON)
+               .content("{\"eventId\":"+ eventId + ",\"name\":\"李有\",\"phone\":\"13800138001\"}"))
+               .andExpect(status().isOk());
+
+               String[][] rows = {
+    {"姓名", "手机号", "单位", "职务"},
+    {"张三", "13800138002", "贵阳科技", "工程师"},
+    {"李留", "13800138002", "某公司", "经理"},
+    {"李四", "13800138001", "某公司", "总监"},
+    {"李吴", "13800138003", "某公司", "助理"}
+
+ };             byte[] excelBytes = buildTestExcel(rows);
+                MockMultipartFile file = new MockMultipartFile(
+                "file", "guests.xlsx",
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                excelBytes);
+
+                mockMvc.perform(multipart("/guests/import").file(file).param("eventId", String.valueOf(eventId)))
+               .andExpect(status().isOk())
+               .andExpect(jsonPath("$.code").value(200))
+               .andExpect(jsonPath("$.data.totalCount").value(4))
+               .andExpect(jsonPath("$.data.errorCount").value(3))
+               .andExpect(jsonPath("$.data.validCount").value(1))
+               .andExpect(jsonPath("$.data.errors[0].rowNum").value(3))
+               .andExpect(jsonPath("$.data.errors[1].rowNum").value(4))
+               .andExpect(jsonPath("$.data.errors[2].rowNum").value(5))
+               .andExpect(content().string(
+                org.hamcrest.Matchers.containsString("表内手机号重复")))
+                .andExpect(content().string(
+                org.hamcrest.Matchers.containsString("该手机号已报名该活动")))
+                .andExpect(content().string(
+                org.hamcrest.Matchers.containsString("超出活动人数上限")));
+
+                 mockMvc.perform(get("/guests/by-event").param("eventId", String.valueOf(eventId)))
+               .andExpect(status().isOk())
+               .andExpect(content().string(
+                org.hamcrest.Matchers.containsString("\"name\":\"张三\"")));
+
+                 mockMvc.perform(get("/guests/by-event").param("eventId", String.valueOf(eventId)))
+               .andExpect(status().isOk())
+               .andExpect(content().string(
+                org.hamcrest.Matchers.not(
+             org.hamcrest.Matchers.containsString("\"name\":\"李吴\""))));
+            }
+    }
 
 
-  }

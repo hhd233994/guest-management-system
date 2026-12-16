@@ -12,9 +12,9 @@
 - [x] 活动表（`events`）与嘉宾表（`guests`）建表及 `(event_id, phone)` 联合唯一索引防重复报名（`sql/init.sql`）
 - [x] 活动与嘉宾核心 REST 接口（10 个接口：增删改查、分页、模糊搜索、按活动查询、主键回填）
 - [x] 统一返回封装 `Result<T>`、全局异常处理 `@RestControllerAdvice`（404 / 409 / 400）、`@Valid` 参数校验
-- [x] Excel 批量导入（上）：上传 `.xlsx` → Apache POI 解析 → 逐行校验必填与手机号格式 → 返回“第几行、什么问题”报告（暂不入库）
-- [x] MockMvc 接口自动化测试 15 个（含 `MockMultipartFile` 内存构造带错 `.xlsx` 上传测试），独立测试库 + `@Transactional` 自动回滚
-- [ ] Excel 批量导入（下）：表内/库内查重、活动人数上限校验及事务批量入库
+- [x] Excel 批量导入（上）：上传 `.xlsx` → Apache POI 解析 → 逐行校验必填与手机号格式 → 返回“第几行、什么问题”报告
+- [x] Excel 批量导入（下）：循环外一次查库建 `Set` 实现表内/库内双查重、活动人数上限（`maxGuests`）校验、`@Transactional` 事务批量入库（活动不存在返回 `404`）
+- [x] MockMvc 接口自动化测试 16 个（含 `MockMultipartFile` 内存构造带错 `.xlsx` 上传测试，覆盖格式校验、表内/库内查重、超限拦截与合法行落库验证），独立测试库 + `@Transactional` 自动回滚
 - [ ] Linux 服务器部署上线
 - [ ] 用户注册与登录鉴权
 
@@ -43,7 +43,7 @@
 | GET | `/guests/by-event?eventId=` | 按活动 ID 查询嘉宾列表 |
 | PUT | `/guests/{id}` | 修改嘉宾信息（`@Valid` 校验；不存在返回 `404`） |
 | DELETE | `/guests/{id}` | 删除嘉宾（不存在返回 `404`） |
-| POST | `/guests/import?eventId=` | 上传 `.xlsx`（`file` 表单字段），逐行校验并返回总行数、合法数、错误数及错误行明细 |
+| POST | `/guests/import?eventId=` | 上传 `.xlsx`（`file` 表单字段），逐行校验必填、11 位手机号、表内/库内重复与活动人数上限，合法行事务入库并返回导入报告（活动不存在返回 `404`） |
 
 ## 本地运行
 
@@ -71,4 +71,4 @@
 
 - 测试启用 `test` profile（`@ActiveProfiles("test")`），连接独立测试库 `day14_test_db`，不污染开发数据
 - 测试类加了 `@Transactional`，每个测试结束后自动回滚，测试之间互不干扰
-- Excel 导入测试在内存中动态构造包含正常行、缺姓名行、手机号格式错误行、多错行的 `.xlsx` 文件，通过 `MockMultipartFile` 模拟上传并校验返回的统计数和具体错误行号
+- Excel 导入测试在内存中动态构造包含正常行、缺姓名行、手机号格式错误行、表内重复行、库内重复行与超活动人数上限行的 `.xlsx` 文件，通过 `MockMultipartFile` 模拟上传并校验统计数、错误行号及合法行真实落库结果
